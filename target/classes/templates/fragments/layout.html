@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<!-- 1. HEAD COMÚN (CSS y Título Dinámico) -->
+<head th:fragment="head(titulo)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="${titulo}">Biblioteca UPN</title>
+
+  <!-- Favicon -->
+  <link rel="apple-touch-icon" sizes="180x180" href="/img/favicon/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon/favicon-32x32.png">
+
+  <!-- Fonts & CSS Libraries -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+
+  <!-- ESTILOS GLOBALES -->
+  <style>
+    :root {
+      --primary-color: #003366;
+      --secondary-color: #FFC72C;
+      --accent-color: #0066CC;
+      --dark-color: #1A1A1A;
+      --light-color: #F8F9FA;
+      --success-color: #28a745;
+      --danger-color: #dc3545;
+      --warning-color: #fd7e14;
+      --info-color: #17a2b8;
+    }
+    
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      color: var(--dark-color);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Footer pegado al fondo */
+    main { flex: 1; }
+
+    /* Navbar */
+    .navbar {
+      background: var(--primary-color) !important;
+      box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+      padding: 1rem 0;
+    }
+    .navbar-brand { font-weight: 700; color: white !important; font-size: 1.5rem; }
+    .nav-link { color: rgba(255, 255, 255, 0.9) !important; font-weight: 500; transition: all 0.3s; }
+    .nav-link:hover, .nav-link.active { color: var(--secondary-color) !important; transform: translateY(-1px); }
+
+    /* Footer */
+    .footer {
+      background: var(--primary-color);
+      color: white;
+      padding: 2rem 0;
+      margin-top: auto; /* Empuja el footer al fondo */
+    }
+
+    /* BOTÓN FLOTANTE DE ACCESIBILIDAD */
+    .accessibility-fab {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      z-index: 1050;
+    }
+    
+    .fab-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background-color: var(--secondary-color);
+      color: #003366;
+      border: none;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.3s;
+    }
+    
+    .fab-btn:hover { transform: scale(1.1); }
+
+    .accessibility-menu {
+      position: absolute;
+      bottom: 75px;
+      right: 0;
+      background: white;
+      border-radius: 15px;
+      padding: 15px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+      display: none; /* Oculto por defecto */
+      width: 200px;
+      flex-direction: column;
+      gap: 10px;
+    }
+    
+    .accessibility-menu.show { display: flex; animation: fadeInUp 0.3s; }
+    
+    .acc-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+      font-size: 0.9rem;
+      color: #333;
+      background: none;
+      border: 1px solid #eee;
+      width: 100%;
+      text-align: left;
+    }
+    
+    .acc-option:hover { background-color: #f0f0f0; }
+    
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- 2. NAVBAR (Se adapta si es público o privado) -->
+  <nav th:fragment="navbar(usuario)" class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+      <a class="navbar-brand" th:href="${usuario != null ? '/usuario/dashboard' : '/'}">
+        <i class="fas fa-graduation-cap me-2"></i> Biblioteca UPN
+      </a>
+      
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <!-- Menú para USUARIO LOGUEADO -->
+        <ul class="navbar-nav me-auto" th:if="${usuario != null}">
+          <li class="nav-item"><a class="nav-link" th:href="@{/usuario/dashboard}"><i class="fas fa-home me-1"></i> Inicio</a></li>
+          <li class="nav-item"><a class="nav-link" th:href="@{/usuario/catalogo}"><i class="fas fa-book me-1"></i> Catálogo</a></li>
+          <li class="nav-item"><a class="nav-link" th:href="@{/usuario/mis-prestamos}"><i class="fas fa-bookmark me-1"></i> Mis Préstamos</a></li>
+        </ul>
+
+        <!-- Menú a la derecha -->
+        <ul class="navbar-nav ms-auto">
+          <!-- Si NO está logueado -->
+          <li class="nav-item" th:if="${usuario == null}">
+            <a th:href="@{/login}" class="btn btn-outline-light ms-2 btn-sm">Iniciar Sesión</a>
+          </li>
+          <li class="nav-item" th:if="${usuario == null}">
+            <a th:href="@{/register}" class="btn btn-light text-primary fw-bold ms-2 btn-sm">Registrarse</a>
+          </li>
+
+          <!-- Si ESTÁ logueado (Perfil) -->
+          <li class="nav-item dropdown" th:if="${usuario != null}">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+              <i class="fas fa-user-circle me-1"></i>
+              <span th:text="${usuario.nombre}">Usuario</span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" th:href="@{/usuario/perfil}"><i class="fas fa-user me-2"></i> Mi Perfil</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item text-danger" th:href="@{/logout}"><i class="fas fa-sign-out-alt me-2"></i> Cerrar Sesión</a></li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 3. FOOTER COMÚN -->
+  <footer th:fragment="footer" class="footer">
+    <div class="container text-center">
+      <div class="row">
+        <div class="col-md-6 text-md-start">
+          <h5>Biblioteca Virtual UPN</h5>
+          <small class="text-white-50">Sede Chorrillos - Tu conocimiento, nuestra pasión.</small>
+        </div>
+        <div class="col-md-6 text-md-end mt-3 mt-md-0">
+          <p class="mb-0"><i class="fas fa-envelope me-2"></i> biblioteca@upn.edu.pe</p>
+          <small>© 2025 Universidad Privada del Norte</small>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 4. BOTÓN FLOTANTE DE ACCESIBILIDAD -->
+  <div th:fragment="accessibility-btn" class="accessibility-fab">
+    <div class="accessibility-menu" id="accMenu">
+      <div class="text-muted small mb-2 fw-bold text-center">Accesibilidad</div>
+      
+      <button class="acc-option" id="btn-daltonico">
+        <i class="fas fa-eye text-primary"></i> Modo Daltonico
+      </button>
+      
+      
+      <button class="acc-option" id="btn-sonido">
+        <i class="fas fa-volume-up text-warning"></i> Lector de Voz
+      </button>
+      
+      <button class="acc-option" id="btn-cursor">
+    <i class="fas fa-mouse-pointer"></i> Cursor Grande
+</button>
+      
+      <button class="acc-option" id="btn-contraste">
+  <i class="fas fa-adjust text-dark"></i> Alto Contraste
+</button>
+
+<button class="acc-option" id="btn-noche">
+  <i class="fas fa-moon text-warning"></i> Modo Noche
+</button>
+
+<button id="btn-texto" class="acc-option">
+  <i class="fas fa-text-height text-success"></i> Tamaño de Texto
+</button>
+
+<!-- Barra de tamaño de texto -->
+<div id="slider-texto-container" style="display:none; margin-top:5px;">
+  <input type="range" id="slider-texto" min="12" max="28" step="1">
+  <span id="valor-texto">16px</span>
+</div>
+
+      
+    </div>
+    <button class="fab-btn" id="accFab" title="Opciones de Accesibilidad" onclick="toggleAccMenu()">
+      <i class="fas fa-universal-access"></i>
+    </button>
+  </div>
+
+ <!-- 5. SCRIPTS COMUNES MEJORADOS -->
+  <div th:fragment="scripts">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+      // --- MENÚ FLOTANTE ---
+      function toggleAccMenu() {
+        document.getElementById('accMenu').classList.toggle('show');
+      }
+
+      // Cerrar menú si clic fuera
+      document.addEventListener('click', function(event) {
+        const fab = document.querySelector('.accessibility-fab');
+        if (!fab.contains(event.target)) {
+          document.getElementById('accMenu').classList.remove('show');
+        }
+      });
+
+      // --- 1. DALTONISMO ---
+      const modos = ['normal', 'protanopia', 'deuteranopia', 'tritanopia', 'monocromatico'];
+      let modoActual = localStorage.getItem('modoDaltonico') || 'normal';
+      const root = document.documentElement;
+
+      function aplicarModo(modo) {
+        if(modo === 'normal') {
+            root.style.setProperty('--primary-color', '#003366');
+            root.style.setProperty('--secondary-color', '#FFC72C');
+            root.style.setProperty('--accent-color', '#0066CC');
+        } else if(modo === 'protanopia') {
+            root.style.setProperty('--primary-color', '#1E90FF'); 
+            root.style.setProperty('--secondary-color', '#FFD700'); 
+            root.style.setProperty('--accent-color', '#FF8C00');
+        } else if(modo === 'deuteranopia') { // Agregado faltante
+            root.style.setProperty('--primary-color', '#0066CC');
+            root.style.setProperty('--secondary-color', '#FFCC00');
+            root.style.setProperty('--accent-color', '#FF6600');
+        } else if(modo === 'tritanopia') { // Agregado faltante
+            root.style.setProperty('--primary-color', '#FF0000');
+            root.style.setProperty('--secondary-color', '#00FFCC');
+            root.style.setProperty('--accent-color', '#FF9900');
+        } else if(modo === 'monocromatico') {
+            root.style.setProperty('--primary-color', '#444');
+            root.style.setProperty('--secondary-color', '#ccc');
+            root.style.setProperty('--accent-color', '#888');
+        }
+        localStorage.setItem('modoDaltonico', modo);
+        
+        const btn = document.getElementById('btn-daltonico');
+        if(btn) btn.innerHTML = `<i class="fas fa-eye text-primary"></i> ${modo.charAt(0).toUpperCase() + modo.slice(1)}`;
+      }
+      
+      aplicarModo(modoActual);
+
+      document.getElementById('btn-daltonico')?.addEventListener('click', () => {
+        let idx = modos.indexOf(modoActual);
+        modoActual = modos[(idx + 1) % modos.length];
+        aplicarModo(modoActual);
+      });
+
+      
+
+      // --- 3. LECTOR VOZ (MEJORADO) ---
+      let lecturaActiva = JSON.parse(localStorage.getItem('lecturaActiva')) || false;
+      const synth = window.speechSynthesis;
+
+      function actualizarBtnVoz() {
+        const btn = document.getElementById('btn-sonido');
+        if(btn) btn.innerHTML = `<i class="fas fa-volume-up text-warning"></i> ${lecturaActiva ? 'Voz: ON' : 'Voz: OFF'}`;
+        if(!lecturaActiva) synth.cancel();
+      }
+      actualizarBtnVoz();
+
+      document.getElementById('btn-sonido')?.addEventListener('click', () => {
+        lecturaActiva = !lecturaActiva;
+        localStorage.setItem('lecturaActiva', JSON.stringify(lecturaActiva));
+        actualizarBtnVoz();
+      });
+
+      function leer(texto) {
+        if(!lecturaActiva || !texto) return;
+        synth.cancel(); // Detiene el audio anterior para que no se acumule
+        const utter = new SpeechSynthesisUtterance(texto);
+        utter.lang = 'es-ES';
+        synth.speak(utter);
+      }
+
+      // --- NUEVA LÓGICA DE DETECCIÓN GLOBAL ---
+      document.addEventListener('mouseover', function(e) {
+        if (!lecturaActiva) return;
+
+        // Obtenemos el elemento exacto bajo el mouse
+        let target = e.target;
+
+        // Ignorar contenedores gigantes (como todo el body o html) para evitar que lea toda la página de golpe
+        if (target.tagName === 'HTML' || target.tagName === 'BODY' || target.classList.contains('container') || target.classList.contains('row')) {
+            return;
+        }
+
+        // Si pasamos sobre un icono <i> que no tiene texto, intentamos leer el botón padre
+        if ((target.tagName === 'I' || target.tagName === 'SVG') && !target.innerText.trim()) {
+            let parent = target.closest('button, a');
+            if (parent) target = parent;
+        }
+
+        // Obtenemos el texto visible
+        let texto = target.innerText ? target.innerText.trim() : "";
+
+        // Solo leemos si hay texto y no es demasiado largo (evita leer artículos enteros al pasar por el div contenedor)
+        // Si prefieres que lea TODO, quita la condición de length.
+        if (texto.length > 0 && texto.length < 400) {
+            // Usamos un pequeño retraso para evitar que lea si pasas el mouse muy rápido
+            leer(texto);
+        }
+      });
+   // --- 4. ALTO CONTRASTE EXTREMO (Fondo Oscuro, Acento Cian) ---
+
+
+// Definición de colores WCAG AAA ajustados
+const CONTRASTE_FONDO = '#000000';      // Negro puro
+const CONTRASTE_TEXTO = '#FFFFFF';      // Blanco puro
+const CONTRASTE_ACENTO = '#00FFFF';     // Cian brillante/Aqua (Contraste fuerte con Negro)
+const CONTRASTE_HOVER = '#333333';      // Gris oscuro para hover
+
+let contrasteActivo = JSON.parse(localStorage.getItem('altoContraste')) || false;
+
+function aplicarContraste() {
+    if (contrasteActivo) {
+        // 1. Fondo Global: Negro y Texto Blanco (Máximo Contraste)
+        document.body.style.backgroundColor = CONTRASTE_FONDO;
+        document.body.style.color = CONTRASTE_TEXTO;
+        document.body.style.fontWeight = '900'; // Extra audaz
+
+        // 2. Navbar, Footer, Contenedores, Texto Informativo y Títulos
+        document.querySelectorAll(
+            '.navbar, .footer, .accessibility-menu, .card, .card-body, .container, .row, p, span, small, ' +
+            'h1, h2, h3, h4, h5, h6'
+        ).forEach(el => {
+            el.style.backgroundColor = CONTRASTE_FONDO; // Forzar fondo negro
+            el.style.color = CONTRASTE_TEXTO; // Forzar texto blanco
+            
+            // 🔥 BORDES DE CONTENEDORES ELIMINADOS
+            el.style.borderColor = ''; 
+            el.style.borderWidth = ''; 
+            el.style.borderStyle = '';
+        });
+        
+        // Los títulos se quedan blancos, pero más gruesos.
+        document.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach(el => {
+            el.style.fontWeight = '900';
+        });
+
+
+        // 3. Enlaces y Botones (Elementos interactivos con color de acento CIAN)
+        document.querySelectorAll('a, .btn, .nav-link, .dropdown-item, button, .acc-option').forEach(el => {
+            el.style.color = CONTRASTE_ACENTO; // Texto: Cian Brillante
+            el.style.fontWeight = '900';
+            el.style.backgroundColor = CONTRASTE_FONDO; // Fondo: Negro
+            
+            // 🔥 BORDES DE ENLACES/BOTONES ELIMINADOS
+            el.style.borderColor = ''; 
+            el.style.borderWidth = ''; 
+            el.style.borderStyle = '';
+            
+            el.style.textDecoration = 'underline'; // Subrayado obligatorio (sustituye al borde)
+            
+            // Efecto Hover: Cambiar color de fondo del elemento interactivo a gris oscuro
+            el.onmouseover = () => el.style.backgroundColor = CONTRASTE_HOVER; 
+            el.onmouseout = () => el.style.backgroundColor = CONTRASTE_FONDO;
+        });
+
+        // 4. Iconos
+        document.querySelectorAll('i, svg').forEach(el => {
+             // Iconos dentro de elementos interactivos
+            if (el.closest('a') || el.closest('.btn') || el.closest('button') || el.closest('.acc-option')) {
+                 el.style.color = CONTRASTE_ACENTO;
+            } else {
+                 el.style.color = CONTRASTE_TEXTO; // Iconos informativos en blanco
+            }
+        });
+
+        // 5. FAB y Menú de Accesibilidad
+        const fabBtn = document.getElementById('accFab');
+        if(fabBtn) {
+            fabBtn.style.backgroundColor = CONTRASTE_ACENTO;
+            fabBtn.style.color = CONTRASTE_FONDO; // Texto/Icono negro sobre acento Cian
+            fabBtn.querySelector('i').style.color = CONTRASTE_FONDO;
+        }
+
+
+    } else {
+        // Restaurar estilos originales de forma robusta
+        document.body.style.cssText = '';
+        
+        // Limpiar estilos inline aplicados a todos los elementos modificados
+        document.querySelectorAll(
+            '.navbar, .footer, .accessibility-menu, .card, .card-body, .container, .row, p, span, small, ' +
+            'h1, h2, h3, h4, h5, h6, ' +
+            'a, .btn, .nav-link, .dropdown-item, button, .acc-option, #accFab, i, svg'
+        ).forEach(el => {
+            el.style.cssText = ''; // Limpia todos los estilos inline
+            el.onmouseover = null;
+            el.onmouseout = null;
+        });
+    }
+
+    localStorage.setItem('altoContraste', JSON.stringify(contrasteActivo));
+
+    // Actualizar el botón de contraste
+    const btn = document.getElementById('btn-contraste');
+    if(btn) {
+         btn.innerHTML = `<i class="fas fa-adjust"></i> ${contrasteActivo ? 'Normal' : 'Alto Contraste'}`;
+         // Estilizar el botón de contraste mismo
+         btn.style.backgroundColor = contrasteActivo ? CONTRASTE_ACENTO : ''; 
+         btn.style.color = contrasteActivo ? CONTRASTE_FONDO : '';
+         const icon = btn.querySelector('i');
+         if(icon) icon.style.color = contrasteActivo ? CONTRASTE_FONDO : '';
+    }
+}
+      aplicarContraste();
+
+      document.getElementById('btn-contraste')?.addEventListener('click', () => {
+          contrasteActivo = !contrasteActivo;
+          aplicarContraste();
+      });
+      
+   // --- CURSOR GRANDE (CRUZ 'X') ---
+      let cursorGrandeActivo = JSON.parse(localStorage.getItem('cursorGrande')) || false;
+
+      // SVG de un cursor GRANDE en forma de CRUZ (X)
+      // Hotspot (punto activo) centrado en 16 16.
+      const LARGE_CURSOR_SVG = `
+        <svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'>
+          <rect x='14' y='0' width='4' height='32' rx='1' fill='black' stroke='white' stroke-width='1.5'/>
+          <rect x='14' y='0' width='4' height='32' rx='1' fill='black' stroke='white' stroke-width='1.5' transform='rotate(90 16 16)'/>
+        </svg>
+      `;
+
+      // Codifica el SVG para usarlo como URL en CSS. Hotspot CENTRADO (16 16)
+      const ENCODED_CURSOR = `url("data:image/svg+xml;utf8,${encodeURIComponent(LARGE_CURSOR_SVG)}") 16 16, crosshair`;
+
+
+      function aplicarCursorGrande() {
+          const elementosInteractivos = 'a, button, .btn, .nav-link, .dropdown-item, input, textarea, select, [role="button"], [role="link"]';
+
+          if(cursorGrandeActivo) {
+              // 1. Aplica el cursor grande al cuerpo (fondo)
+              document.body.style.cursor = ENCODED_CURSOR;
+
+              // 2. Aplica el cursor grande a TODOS los elementos interactivos para evitar que el navegador lo cambie
+              document.querySelectorAll(elementosInteractivos).forEach(el => {
+                  el.style.cursor = ENCODED_CURSOR;
+              });
+          } else {
+              // 1. Restaura el cursor del cuerpo
+              document.body.style.cursor = ''; 
+              
+              // 2. Restaura los cursores de los elementos interactivos para que usen sus estilos por defecto (pointer, text, etc.)
+              document.querySelectorAll(elementosInteractivos).forEach(el => {
+                  el.style.cursor = ''; 
+              });
+          }
+          
+          localStorage.setItem('cursorGrande', JSON.stringify(cursorGrandeActivo));
+
+          const btn = document.getElementById('btn-cursor');
+          if(btn) btn.innerHTML = `<i class="fas fa-mouse-pointer text-info"></i> ${cursorGrandeActivo ? 'Cursor Normal' : 'Cursor Grande'}`;
+      }
+
+      // Inicializar al cargar la página
+      aplicarCursorGrande();
+
+      // Botón de accesibilidad
+      document.getElementById('btn-cursor')?.addEventListener('click', () => {
+          cursorGrandeActivo = !cursorGrandeActivo;
+          aplicarCursorGrande();
+      });
+   // --- 4. MODO NOCHE / FILTRO CÁLIDO ---
+      let modoNocheActivo = JSON.parse(localStorage.getItem('modoNocheActivo')) || false;
+
+      const overlayStyleId = 'night-mode-overlay-style';
+
+      function aplicarModoNoche() {
+          let styleElement = document.getElementById(overlayStyleId);
+
+          if (modoNocheActivo) {
+              if (!styleElement) {
+                  styleElement = document.createElement('style');
+                  styleElement.id = overlayStyleId;
+                  document.head.appendChild(styleElement);
+              }
+
+              // Aplica filtro a todo excepto al botón de accesibilidad (#accFab)
+              styleElement.innerHTML = `
+                  body > *:not(#accFab) {
+                      filter: sepia(20%) hue-rotate(-20deg) brightness(90%) contrast(95%);
+                  }
+              `;
+          } else {
+              if (styleElement) styleElement.innerHTML = '';
+          }
+
+          localStorage.setItem('modoNocheActivo', JSON.stringify(modoNocheActivo));
+
+          const btn = document.getElementById('btn-noche');
+          if(btn) btn.innerHTML = `<i class="fas fa-moon text-warning"></i> ${modoNocheActivo ? 'Modo Noche: ON' : 'Modo Noche'}`;
+      }
+
+      aplicarModoNoche();
+
+      document.getElementById('btn-noche')?.addEventListener('click', () => {
+          if (!modoNocheActivo && contrasteActivo) {
+              contrasteActivo = false;
+              aplicarContraste();
+          }
+          
+          modoNocheActivo = !modoNocheActivo;
+          aplicarModoNoche();
+      });
+
+
+   // --- TEXTO ESCALABLE GLOBAL ---
+      let tamañoTexto = parseInt(localStorage.getItem('tamañoTexto')) || 16;
+
+      const slider = document.getElementById('slider-texto');
+      const valor = document.getElementById('valor-texto');
+
+      // Inicializa slider
+      slider.value = tamañoTexto;
+      valor.innerText = `${tamañoTexto}px`;
+      document.documentElement.style.fontSize = `${tamañoTexto}px`;
+
+      // Mostrar/ocultar slider al presionar el botón
+      document.getElementById('btn-texto')?.addEventListener('click', () => {
+          const container = document.getElementById('slider-texto-container');
+          container.style.display = container.style.display === 'none' ? 'block' : 'none';
+      });
+
+      // Cambiar tamaño al mover slider
+      slider.addEventListener('input', () => {
+          tamañoTexto = slider.value;
+          document.documentElement.style.fontSize = `${tamañoTexto}px`;
+          valor.innerText = `${tamañoTexto}px`;
+          localStorage.setItem('tamañoTexto', tamañoTexto);
+      });
+
+
+    </script>
+  </div>
+
+</body>
+</html>
+
+

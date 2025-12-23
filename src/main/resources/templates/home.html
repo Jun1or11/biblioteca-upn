@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<!-- 1. Usamos el HEAD del layout -->
+<head th:replace="~{fragments/layout :: head('Bienvenido a UPN')}"></head>
+
+<body>
+  <!-- Estilos específicos solo para el Home -->
+  <style>
+    /* AGREGAMOS ESTO: Fondo general para toda la página (se verá abajo) */
+    body {
+      background-image: url('https://www.shutterstock.com/image-photo/defocused-background-modern-home-library-600nw-2576722849.jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed; /* Efecto elegante: la imagen se queda quieta al hacer scroll */
+      background-repeat: no-repeat;
+    }
+
+    /*  (La parte azul de arriba) */
+    .hero-section {
+    /* Puedes bajar el 0.85 a 0.70 si lo quieres más transparente */
+      background: linear-gradient(135deg, rgba(90, 110, 140, 0.65), rgba(130, 150, 175, 0.85));
+      backdrop-filter: blur(5px);
+      color: white;
+      padding: 5rem 0;
+      text-align: center;
+      border-radius: 0 0 50% 50% / 4rem;
+      margin-bottom: 3rem;
+      position: relative; /* Asegura que quede por encima del fondo del body */
+      z-index: 1;
+    }
+
+    /* Tarjetas blancas (para que el texto se lea bien sobre la foto de fondo) */
+    .stats-card { 
+      background: rgba(255, 255, 255, 0.80); /* Un poco de transparencia se ve moderno */
+      border-radius: 15px; 
+      padding: 2rem; 
+      transition: transform 0.3s; 
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1); 
+    }
+    .stats-card:hover { transform: translateY(-5px); }
+
+    .book-card { 
+      background: rgba(255, 255, 255, 0.80); 
+      border-radius: 12px; 
+      overflow: hidden; 
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1); 
+      height: 100%; 
+    }
+    .book-cover { height: 150px; background: #e9ecef; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; color: var(--primary-color); }
+    
+    /* Pequeño ajuste para que el título 'Novedades' se lea bien sobre la foto */
+    .section-title {
+        background-color: rgba(255,255,255,0.8);
+        display: inline-block;
+        padding: 5px 20px;
+        border-radius: 20px;
+    }
+  </style>
+
+  <!-- 2. NAVBAR (Pasamos null porque nadie ha iniciado sesión) -->
+  <nav th:replace="~{fragments/layout :: navbar(null)}"></nav>
+
+  <main>
+    <!-- Hero Section (Azul - Intacto) -->
+    <section class="hero-section fade-in">
+      <div class="container">
+        <div class="row justify-content-center">
+          <div class="col-lg-8">
+            <h1 class="display-4 fw-bold mb-3">Tu Puerta al Conocimiento</h1>
+            <p class="lead mb-4">Explora miles de recursos académicos desde cualquier lugar.</p>
+            <div class="d-flex justify-content-center gap-3">
+              <a th:href="@{/register}" class="btn btn-warning btn-lg rounded-pill px-4 fw-bold shadow">
+                <i class="fas fa-user-plus me-2"></i> Únete Ahora
+              </a>
+              <a th:href="@{/login}" class="btn btn-outline-light btn-lg rounded-pill px-4">
+                <i class="fas fa-sign-in-alt me-2"></i> Ingresar
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stats Section (Ahora con fondo de biblioteca detrás) -->
+    <div class="container mb-5">
+      <div class="row text-center">
+        <div class="col-md-4 mb-3">
+          <div class="stats-card">
+            <i class="fas fa-book fa-3x text-secondary mb-3"></i>
+            <h3 class="fw-bold text-primary" th:text="${totalLibros}">0</h3>
+            <p class="text-muted">Libros en Catálogo</p>
+          </div>
+        </div>
+        <div class="col-md-4 mb-3">
+          <div class="stats-card">
+            <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+            <h3 class="fw-bold text-success" th:text="${librosDisponibles}">0</h3>
+            <p class="text-muted">Disponibles Ahora</p>
+          </div>
+        </div>
+        <div class="col-md-4 mb-3">
+          <div class="stats-card">
+            <i class="fas fa-globe fa-3x text-info mb-3"></i>
+            <h3 class="fw-bold text-info">24/7</h3>
+            <p class="text-muted">Acceso Digital</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Novedades -->
+    <div class="container mb-5">
+      <div class="text-center mb-4">
+          <!-- Clase section-title añadida para resaltar el texto sobre la foto -->
+          <h2 class="fw-bold section-title" style="color: var(--primary-color);">Novedades Literarias</h2>
+      </div>
+      
+      <div class="row g-4">
+        <div th:each="libro : ${librosRecomendados}" class="col-lg-4 col-md-6">
+          <div class="book-card d-flex align-items-center p-3">
+            <div class="book-cover rounded me-3" style="width: 80px; height: 100px;">
+              <i class="fas fa-book"></i>
+            </div>
+            <div>
+              <h6 class="fw-bold mb-1 text-truncate" style="max-width: 200px;" th:text="${libro.titulo}">Título</h6>
+              <p class="text-muted small mb-2" th:text="${libro.autor}">Autor</p>
+              <span class="badge bg-success">Disponible</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="text-center mt-5">
+        <!-- Fondo blanco semitransparente para que la pregunta se lea -->
+        <div style="background-color: rgba(255,255,255,0.8); display:inline-block; padding: 10px; border-radius: 10px;">
+            <p class="text-muted mb-2">¿Quieres ver más?</p>
+            <a th:href="@{/login}" class="btn btn-outline-primary px-4 rounded-pill">Ir al Catálogo Completo</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 3. Footer, Botón Flotante y Scripts -->
+  <footer th:replace="~{fragments/layout :: footer}"></footer>
+  <div th:replace="~{fragments/layout :: accessibility-btn}"></div>
+  <div th:replace="~{fragments/layout :: scripts}"></div>
+
+</body>
+</html>

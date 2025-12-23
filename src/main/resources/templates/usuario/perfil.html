@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<!-- 1. HEAD (Título específico) -->
+<head th:replace="~{fragments/layout :: head(titulo='Mi Perfil | UPN')}"></head>
+
+<body>
+
+  <!-- ESTILOS ESPECÍFICOS DE PERFIL -->
+  <style>
+    /* Header Section */
+    .header-section {
+      background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
+      color: white;
+      padding: 3rem 0;
+      margin-bottom: 2rem;
+    }
+    
+    /* Profile Avatar */
+    .profile-avatar {
+      width: 120px; height: 120px; border-radius: 50%;
+      background: var(--secondary-color); display: flex;
+      align-items: center; justify-content: center;
+      font-size: 3rem; color: var(--primary-color); font-weight: 700;
+      margin: 0 auto 1rem; border: 5px solid white;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+    
+    /* Cards Custom */
+    .card {
+      border: none; border-radius: 15px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      margin-bottom: 2rem; overflow: hidden; transition: all 0.3s ease;
+    }
+    .card:hover { transform: translateY(-5px); box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15); }
+    
+    .card-header {
+      background: linear-gradient(135deg, var(--secondary-color) 0%, #FFD700 100%);
+      color: var(--dark-color); border: none; padding: 1.5rem; font-weight: 600;
+    }
+    
+    /* Form Controls */
+    .form-control {
+      border: 2px solid #e9ecef; border-radius: 10px; padding: 0.75rem 1rem;
+      font-size: 1rem; transition: all 0.3s ease;
+    }
+    .form-control:focus { border-color: var(--secondary-color); box-shadow: 0 0 0 0.2rem rgba(255, 199, 44, 0.25); }
+    .form-label { font-weight: 600; color: var(--dark-color); margin-bottom: 0.5rem; }
+    
+    /* Botones (Overrides para esta página) */
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+      border: none; border-radius: 25px; padding: 0.75rem 2rem; font-weight: 600;
+    }
+    .btn-outline-primary {
+      border: 2px solid var(--primary-color); color: var(--primary-color);
+      border-radius: 25px; padding: 0.75rem 2rem; font-weight: 600;
+    }
+    
+    /* Info Items */
+    .info-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1rem 0; border-bottom: 1px solid #e9ecef;
+    }
+    .info-item:last-child { border-bottom: none; }
+    .info-label { font-weight: 600; color: var(--dark-color); }
+    .info-value { color: #6c757d; font-weight: 500; }
+    
+    /* Animations */
+    .fade-in { animation: fadeIn 0.6s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .slide-in { animation: slideIn 0.8s ease-out; }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: translateX(0); } }
+  </style>
+
+  <!-- 2. NAVBAR -->
+  <nav th:replace="~{fragments/layout :: navbar(${usuario})}"></nav>
+
+  <!-- 3. CONTENIDO PRINCIPAL -->
+  
+  <!-- Header Section -->
+  <section class="header-section">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-lg-8">
+          <div class="fade-in">
+            <h1 class="display-5 fw-bold mb-3">Mi Perfil</h1>
+            <p class="lead">Gestiona tu información personal y configuraciones de cuenta</p>
+          </div>
+        </div>
+        <div class="col-lg-4 text-center">
+          <div class="fade-in">
+            <div class="profile-avatar">
+              <span th:text="${#strings.substring(usuario.nombre ?: 'U', 0, 1)}">U</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container">
+    <!-- Alerts -->
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+      <i class="fas fa-exclamation-circle me-2"></i> <span th:text="${error}"></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+      <i class="fas fa-check-circle me-2"></i> <span th:text="${success}"></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="row">
+      <!-- Profile Information + Panel de Ayuda -->
+      <div class="col-md-6">
+        <div class="card fade-in">
+          <div class="card-header"><h5 class="mb-0"><i class="fas fa-user me-2"></i> Información Personal</h5></div>
+          <div class="card-body">
+            <div class="info-item"><span class="info-label"><i class="fas fa-id-card me-2"></i> ID de Usuario:</span><span class="info-value" th:text="${usuario.id}">1</span></div>
+            <div class="info-item"><span class="info-label"><i class="fas fa-user me-2"></i> Nombre Completo:</span><span class="info-value" th:text="${usuario.nombre}">Nombre</span></div>
+            <div class="info-item"><span class="info-label"><i class="fas fa-at me-2"></i> Nombre de Usuario:</span><span class="info-value" th:text="${usuario.username}">Username</span></div>
+            <div class="info-item"><span class="info-label"><i class="fas fa-envelope me-2"></i> Correo Electrónico:</span><span class="info-value" th:text="${usuario.email}">Email</span></div>
+            <div class="info-item"><span class="info-label"><i class="fas fa-shield-alt me-2"></i> Tipo de Usuario:</span><span class="info-value"><span class="badge bg-primary">Estudiante</span></span></div>
+          </div>
+        </div>
+
+        <!-- Panel de Ayuda / Reportar Problema -->
+        <div class="card slide-in mt-3">
+          <div class="card-header"><h5 class="mb-0"><i class="fas fa-life-ring me-2"></i> Ayuda / Soporte</h5></div>
+          <div class="card-body text-center">
+            <p>¿Tienes algún problema o quieres comunicarte con la biblioteca?</p>
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#helpModal">
+              <i class="fas fa-envelope me-2"></i> Reportar Problema
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Edit Profile Form -->
+      <div class="col-md-6">
+        <div class="card slide-in">
+          <div class="card-header"><h5 class="mb-0"><i class="fas fa-edit me-2"></i> Editar Perfil</h5></div>
+          <div class="card-body">
+            <form th:action="@{/usuario/actualizar-perfil}" method="post" th:object="${usuario}" id="profileForm">
+              <div class="mb-3">
+                <label for="nombre" class="form-label">Nombre Completo</label>
+                <input type="text" class="form-control" id="nombre" th:field="*{nombre}" placeholder="Tu nombre completo" required />
+              </div>
+              <div class="mb-3">
+                <label for="email" class="form-label">Correo Electrónico</label>
+                <input type="email" class="form-control" id="email" th:field="*{email}" placeholder="tu@email.com" required />
+              </div>
+              <div class="mb-3">
+                <label for="username" class="form-label">Nombre de Usuario</label>
+                <input type="text" class="form-control" id="username" th:field="*{username}" readonly />
+                <div class="form-text">El nombre de usuario no se puede modificar</div>
+              </div>
+              <div class="mb-3">
+  <label for="password" class="form-label">Contraseña</label>
+  <input type="password" class="form-control" id="password" th:field="*{password}" placeholder="Nueva contraseña">
+  <div class="form-text">Deja vacío si no deseas cambiarla</div>
+</div>
+              
+              <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i> Guardar Cambios</button>
+                <button type="reset" class="btn btn-outline-primary"><i class="fas fa-undo me-2"></i> Restablecer</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de Ayuda / Reporte -->
+    <div class="modal fade" id="helpModal" tabindex="-1" aria-labelledby="helpModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <form th:action="@{/usuario/enviar-soporte}" method="post">
+            <div class="modal-header">
+              <h5 class="modal-title" id="helpModalLabel"><i class="fas fa-life-ring me-2"></i> Reportar Problema</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+              <div class="mb-3">
+                <label for="asunto" class="form-label">Asunto</label>
+                <input type="text" class="form-control" id="asunto" name="asunto" placeholder="Título del problema" required>
+              </div>
+              <div class="mb-3">
+                <label for="descripcion" class="form-label">Descripción</label>
+                <textarea class="form-control" id="descripcion" name="descripcion" rows="4" placeholder="Describe tu problema o consulta" required></textarea>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+              <button type="submit" class="btn btn-primary">Enviar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  
+
+  <!-- 4. FOOTER -->
+  <footer th:replace="~{fragments/layout :: footer}"></footer>
+
+  <!-- 5. BOTÓN ACCESIBILIDAD -->
+  <div th:replace="~{fragments/layout :: accessibility-btn}"></div>
+
+  <!-- 6. SCRIPTS COMUNES -->
+  <div th:replace="~{fragments/layout :: scripts}"></div>
+
+  <!-- 7. SCRIPTS ESPECÍFICOS -->
+  <script>
+    $(document).ready(function() {
+      // Auto-hide alerts
+      setTimeout(function() { $('.alert').fadeOut('slow'); }, 5000);
+
+      // Simple Form Validation
+      $('#profileForm').on('submit', function(e) {
+        var nombre = $('#nombre').val().trim();
+        var email = $('#email').val().trim();
+        var emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!nombre || !email) {
+          e.preventDefault(); alert('Por favor, complete todos los campos obligatorios'); return false;
+        }
+        if (!emailRegex.test(email)) {
+          e.preventDefault(); alert('Por favor, ingrese un correo electrónico válido'); return false;
+        }
+      });
+    });
+  </script>
+  <script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Guardar valores originales
+    const originalNombre = document.getElementById('nombre').value;
+    const originalEmail = document.getElementById('email').value;
+    const originalPassword = document.getElementById('password').value;
+
+    // Restablecer con JS
+    document.getElementById('profileForm').querySelector('button[type="reset"]').addEventListener('click', function(e) {
+      e.preventDefault(); // Evitar comportamiento por defecto
+      document.getElementById('nombre').value = originalNombre;
+      document.getElementById('email').value = originalEmail;
+      document.getElementById('password').value = ''; // siempre vaciar la contraseña
+    });
+  });
+</script>
+  
+
+</body>
+</html>

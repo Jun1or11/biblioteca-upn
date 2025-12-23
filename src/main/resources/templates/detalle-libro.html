@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detalle del Libro | Biblioteca UPN</title>
+  
+  <!-- Bootstrap 5 & FontAwesome -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Fuentes Elegantes -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary-color: #003366;
+      --secondary-color: #FFC72C;
+      --bg-color: #f0f2f5;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    /* Contenedor principal estilo "Libro Abierto" */
+    .book-showcase {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.1), 0 5px 15px rgba(0,0,0,0.05);
+      overflow: hidden;
+      max-width: 900px;
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    /* ---------------- SECCIÓN IZQUIERDA: LA PORTADA ---------------- */
+    .cover-section {
+      background: linear-gradient(135deg, #003366 0%, #001f3f 100%);
+      flex: 1;
+      min-width: 300px;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      color: white;
+      text-align: center;
+    }
+
+    /* Simulación de textura de libro */
+    .cover-section::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-image: url("data:image/svg+xml,%3Csvg width='4' height='4' viewBox='0 0 4 4' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 3h1v1H1V3zm2-2h1v1H3V1z' fill='%23ffffff' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+    }
+
+    /* El "Libro" visual */
+    .book-visual {
+      width: 180px;
+      height: 260px;
+      background: #FFC72C; /* Color amarillo UPN */
+      border-radius: 4px 12px 12px 4px;
+      box-shadow: 
+        -5px 0 10px rgba(0,0,0,0.2) inset, /* Sombra lomo */
+        10px 10px 20px rgba(0,0,0,0.4); /* Sombra 3D */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 25px;
+      position: relative;
+      border-left: 8px solid rgba(0,0,0,0.1); /* Lomo */
+    }
+    
+    .book-visual i {
+      font-size: 4rem;
+      color: var(--primary-color);
+      opacity: 0.8;
+    }
+
+    .book-id-badge {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 5px 15px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      backdrop-filter: blur(5px);
+    }
+
+    /* ---------------- SECCIÓN DERECHA: INFORMACIÓN ---------------- */
+    .info-section {
+      flex: 1.5;
+      padding: 40px;
+      min-width: 300px;
+    }
+
+    .book-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #1a1a1a;
+      margin-bottom: 5px;
+      line-height: 1.2;
+    }
+
+    .book-author {
+      color: #6c757d;
+      font-size: 1.1rem;
+      font-style: italic;
+      margin-bottom: 25px;
+      border-bottom: 2px solid #f0f0f0;
+      padding-bottom: 15px;
+      display: inline-block;
+    }
+
+    /* Grilla de detalles */
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .detail-item {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 10px;
+      border-left: 4px solid var(--secondary-color);
+    }
+
+    .detail-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #888;
+      margin-bottom: 5px;
+      display: block;
+    }
+
+    .detail-value {
+      font-weight: 600;
+      color: #333;
+      font-size: 0.95rem;
+    }
+
+    /* Estado del Libro */
+    .status-box {
+      border-radius: 12px;
+      padding: 15px 20px;
+      margin-bottom: 30px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .status-available {
+      background-color: #d1e7dd;
+      color: #0f5132;
+      border: 1px solid #badbcc;
+    }
+
+    .status-borrowed {
+      background-color: #fff3cd;
+      color: #664d03;
+      border: 1px solid #ffecb5;
+    }
+
+    /* Botones */
+    .action-buttons {
+      display: flex;
+      gap: 15px;
+    }
+
+    .btn-custom-back {
+      background-color: transparent;
+      border: 2px solid var(--primary-color);
+      color: var(--primary-color);
+      border-radius: 50px;
+      padding: 10px 25px;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+
+    .btn-custom-back:hover {
+      background-color: var(--primary-color);
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="book-showcase fade-in">
+    
+    <!-- LADO IZQUIERDO: PORTADA VISUAL -->
+    <div class="cover-section">
+      <div class="book-id-badge mb-3">
+        ID: <span th:text="${libro.id}">001</span>
+      </div>
+      
+      <!-- Portada generada con CSS -->
+      <div class="book-visual">
+        <i class="fas fa-book-open"></i>
+      </div>
+
+      <div class="mt-2 text-white-50 small">
+        <i class="fas fa-barcode me-1"></i>
+        <span th:text="${libro.isbn}">ISBN-000</span>
+      </div>
+    </div>
+
+    <!-- LADO DERECHO: DETALLES -->
+    <div class="info-section">
+      
+      <h1 class="book-title" th:text="${libro.titulo}">Título del Libro</h1>
+      <div class="book-author">
+        <i class="fas fa-pen-nib me-2 small"></i>
+        <span th:text="${libro.autor}">Autor del Libro</span>
+      </div>
+
+      <!-- Grilla de Información -->
+      <div class="details-grid">
+        <div class="detail-item">
+          <span class="detail-label">Editorial</span>
+          <span class="detail-value" th:text="${libro.editorial ?: 'No registrada'}">Editorial</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">ISBN</span>
+          <span class="detail-value" th:text="${libro.isbn}">000-000-000</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Categoría</span>
+          <span class="detail-value">General</span> <!-- Puedes cambiar esto si tienes categoría en BD -->
+        </div>
+      </div>
+
+      <!-- ESTADO DEL EJEMPLAR (Lógica Visual) -->
+      
+      <!-- CASO 1: Disponible -->
+      <div th:if="${libro.disponible}" class="status-box status-available">
+        <div class="fs-2"><i class="fas fa-check-circle"></i></div>
+        <div>
+          <h6 class="mb-0 fw-bold">Disponible para préstamo</h6>
+          <small>Este ejemplar se encuentra en los estantes.</small>
+        </div>
+      </div>
+
+      <!-- CASO 2: Prestado (No Disponible) -->
+      <div th:if="${!libro.disponible}" class="status-box status-borrowed">
+        <div class="fs-2"><i class="fas fa-user-clock"></i></div>
+        <div>
+          <h6 class="mb-1 fw-bold">No Disponible</h6>
+          <div class="small">
+            <!-- NOTA: Si tienes el dato del usuario en el modelo, úsalo aquí. 
+                 Si no, este texto genérico funciona bien. -->
+            <span class="d-block mb-1">
+              <i class="fas fa-book-reader me-1"></i> 
+              <strong>Estado:</strong> Prestado a un estudiante.
+            </span>
+            <!-- Ejemplo si tuvieras la variable: 
+            <span>Usuario: <strong th:text="${nombreUsuarioPrestamo}">Juan Perez</strong></span> 
+            -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Botones de Acción -->
+      <div class="action-buttons mt-4">
+        <a href="javascript:history.back()" class="btn btn-custom-back">
+  <i class="fas fa-arrow-left me-2"></i> Volver al Catálogo
+</a>
+
+        
+        <!-- Botón Editar (Solo si es admin, opcional) -->
+        <a th:href="@{'/libros/editar/' + ${libro.id}}" class="btn btn-outline-secondary rounded-pill px-4">
+          <i class="fas fa-edit"></i>
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

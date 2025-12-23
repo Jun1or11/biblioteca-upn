@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<!-- 1. CORREGIDO: Agregamos 'fragments/' a la ruta -->
+<head th:replace="~{fragments/layout :: head(titulo='Mi Biblioteca | UPN')}"></head>
+
+<body>
+
+  <!-- ESTILOS ESPECÍFICOS DEL DASHBOARD -->
+  <style>
+    /* Hero Section */
+    .hero-section {
+      background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
+      color: white;
+      padding: 4rem 0;
+      margin-bottom: 3rem;
+    }
+    
+    .hero-content h1 { font-size: 2.5rem; font-weight: 700; margin-bottom: 1rem; }
+    .hero-content p { font-size: 1.2rem; opacity: 0.9; }
+    
+    /* Cards Custom */
+    .card {
+      border: none;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      margin-bottom: 2rem;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+    
+    .card:hover { transform: translateY(-5px); box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15); }
+    
+    .card-header {
+      background: linear-gradient(135deg, var(--secondary-color) 0%, #FFD700 100%);
+      color: var(--dark-color);
+      border: none;
+      padding: 1.5rem;
+      font-weight: 600;
+    }
+    
+    /* Stats Cards */
+    .stats-card {
+      background: white;
+      border-radius: 15px;
+      padding: 2rem;
+      text-align: center;
+      transition: all 0.3s ease;
+      border: 2px solid transparent;
+    }
+    
+    .stats-card:hover { border-color: var(--secondary-color); transform: translateY(-3px); }
+    
+    .stats-card .icon {
+      width: 60px; height: 60px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 1rem; font-size: 1.5rem; color: white;
+    }
+    
+    .stats-card.primary .icon { background: linear-gradient(135deg, var(--primary-color), var(--accent-color)); }
+    .stats-card.success .icon { background: linear-gradient(135deg, var(--success-color), #20c997); }
+    .stats-card.warning .icon { background: linear-gradient(135deg, var(--warning-color), #ffc107); }
+    .stats-card.info .icon { background: linear-gradient(135deg, var(--info-color), #6f42c1); }
+    
+    .stats-card h3 { font-size: 2.5rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--primary-color); }
+    
+    /* Buttons Gradients */
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+      border: none; border-radius: 25px; padding: 0.75rem 2rem; font-weight: 600;
+    }
+    .btn-outline-primary {
+      border: 2px solid var(--primary-color); color: var(--primary-color);
+      border-radius: 25px; padding: 0.75rem 2rem; font-weight: 600;
+    }
+    
+    /* Loan Item */
+    .loan-item {
+      background: white; border-radius: 12px; padding: 1.5rem;
+      margin-bottom: 1rem; border-left: 4px solid var(--secondary-color);
+      transition: all 0.3s ease;
+    }
+    .loan-item:hover { transform: translateX(5px); box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1); }
+
+    /* Animations */
+    .fade-in { animation: fadeIn 0.6s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    
+    .slide-in { animation: slideIn 0.8s ease-out; }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: translateX(0); } }
+
+    /* Responsive Helpers */
+    @media (max-width: 768px) {
+      .hero-content h1 { font-size: 2rem; }
+    }
+  </style>
+
+  <!-- 2. CORREGIDO: Navbar -->
+  <nav th:replace="~{fragments/layout :: navbar(${usuario})}"></nav>
+
+  <!-- 3. CONTENIDO ÚNICO DE LA PÁGINA -->
+  
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-lg-8">
+          <div class="hero-content fade-in">
+            <h1>¡Bienvenido, <span th:text="${usuario.nombre}">Estudiante</span>!</h1>
+            <p>Explora nuestro catálogo digital y gestiona tus préstamos de manera fácil y rápida.</p>
+          </div>
+        </div>
+        <div class="col-lg-4 text-center">
+          <div class="fade-in">
+            <i class="fas fa-book-reader" style="font-size: 8rem; color: rgba(255, 255, 255, 0.3);"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content Container -->
+  <div class="container">
+    <!-- Alerts -->
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+      <i class="fas fa-exclamation-circle me-2"></i> <span th:text="${error}"></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+      <i class="fas fa-check-circle me-2"></i> <span th:text="${success}"></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row mb-5">
+      <div class="col-md-3 col-sm-6">
+        <div class="stats-card primary slide-in">
+          <div class="icon"><i class="fas fa-book"></i></div>
+          <h3 th:text="${librosDisponibles}">0</h3>
+          <p class="mb-0">Libros Disponibles</p>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <div class="stats-card success slide-in" style="animation-delay: 0.1s;">
+          <div class="icon"><i class="fas fa-bookmark"></i></div>
+          <h3 th:text="${prestamosActivos}">0</h3>
+          <p class="mb-0">Mis Préstamos</p>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <div class="stats-card warning slide-in" style="animation-delay: 0.2s;">
+          <div class="icon"><i class="fas fa-clock"></i></div>
+          <h3>15</h3>
+          <p class="mb-0">Días de Préstamo</p>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6">
+        <div class="stats-card info slide-in" style="animation-delay: 0.3s;">
+          <div class="icon"><i class="fas fa-star"></i></div>
+          <h3>3</h3>
+          <p class="mb-0">Límite de Libros</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions & Loans -->
+    <div class="row mb-5">
+      <!-- Acciones Rápidas -->
+      <div class="col-md-6">
+        <div class="card fade-in">
+          <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-search me-2"></i> Acciones Rápidas</h5>
+          </div>
+          <div class="card-body">
+            <div class="d-grid gap-3">
+              <a th:href="@{/usuario/catalogo}" class="btn btn-primary">
+                <i class="fas fa-book me-2"></i> Explorar Catálogo
+              </a>
+              <a th:href="@{/usuario/mis-prestamos}" class="btn btn-outline-primary">
+                <i class="fas fa-bookmark me-2"></i> Ver Mis Préstamos
+              </a>
+              <a th:href="@{/usuario/perfil}" class="btn btn-outline-primary">
+                <i class="fas fa-user me-2"></i> Editar Perfil
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Mis Préstamos -->
+      <div class="col-md-6">
+        <div class="card fade-in">
+          <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-bookmark me-2"></i> Mis Préstamos Actuales</h5>
+          </div>
+          <div class="card-body">
+            <div th:if="${!#lists.isEmpty(misPrestamos)}">
+              <div th:each="prestamo, iterStat : ${misPrestamos}" th:if="${iterStat.index < 3}" class="loan-item">
+                <h6 class="mb-1" th:text="${prestamo.libro.titulo}">Título del Libro</h6>
+                <small class="text-muted">
+                  Vence: <span th:text="${prestamo.fechaDevolucionStr ?: prestamo.fechaDevolucion}">Fecha</span>
+                </small>
+              </div>
+              <div class="text-center mt-3" th:if="${#lists.size(misPrestamos) > 3}">
+                <a th:href="@{/usuario/mis-prestamos}" class="btn btn-sm btn-outline-primary">
+                  Ver todos (<span th:text="${#lists.size(misPrestamos)}">0</span>)
+                </a>
+              </div>
+            </div>
+            
+            <div th:if="${#lists.isEmpty(misPrestamos)}" class="text-center py-4">
+              <i class="fas fa-book fa-3x text-muted mb-3"></i>
+              <p class="text-muted">No tienes préstamos activos</p>
+              <a th:href="@{/usuario/catalogo}" class="btn btn-primary">
+                <i class="fas fa-search me-1"></i> Buscar Libros
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. CORREGIDO: Footer -->
+  <footer th:replace="~{fragments/layout :: footer}"></footer>
+
+  <!-- 5. CORREGIDO: Botón flotante -->
+  <div th:replace="~{fragments/layout :: accessibility-btn}"></div>
+
+  <!-- 6. CORREGIDO: Scripts Comunes -->
+  <div th:replace="~{fragments/layout :: scripts}"></div>
+
+  <!-- 7. SCRIPTS ESPECÍFICOS -->
+  <script>
+    $(document).ready(function() {
+      setTimeout(function() { $('.alert').fadeOut('slow'); }, 5000);
+      $('.slide-in').each(function(index) {
+        $(this).css('animation-delay', (index * 0.1) + 's');
+      });
+    });
+
+    function solicitarPrestamo(libroId, titulo) {
+      if (confirm('¿Deseas solicitar el préstamo del libro "' + titulo + '"?\n\nTendrás 15 días para devolverlo.')) {
+        const form = $('<form>', { 'method': 'POST', 'action': '/usuario/solicitar-prestamo/' + libroId });
+        const csrfToken = $('meta[name="_csrf"]').attr('content');
+        if (csrfToken) {
+          form.append($('<input>', { 'type': 'hidden', 'name': '_csrf', 'value': csrfToken }));
+        }
+        $('body').append(form);
+        form.submit();
+      }
+    }
+  </script>
+
+</body>
+</html>

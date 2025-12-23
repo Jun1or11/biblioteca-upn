@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<!-- 1. HEAD (Título específico para Catálogo) -->
+<head th:replace="~{fragments/layout :: head(titulo='Catálogo de Libros | UPN')}"></head>
+
+<body>
+
+  <!-- ESTILOS ESPECÍFICOS DEL CATÁLOGO -->
+  <style>
+    /* Search Section */
+    .search-section {
+      background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
+      color: white;
+      padding: 3rem 0;
+      margin-bottom: 2rem;
+    }
+    
+    .search-box {
+      background: white;
+      border-radius: 50px;
+      padding: 0.5rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+    
+    .search-box .form-control {
+      border: none; border-radius: 50px; padding: 1rem 1.5rem; font-size: 1.1rem;
+    }
+    
+    .search-box .btn {
+      border-radius: 50px; padding: 1rem 2rem; font-weight: 600;
+    }
+    
+    /* Cards Minimalista con Libro 3D */
+    .book-card {
+      background: white; border-radius: 16px; overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06); transition: all 0.3s ease;
+      border: 1px solid #f0f0f0; height: 100%;
+    }
+    
+    .book-card:hover {
+      transform: translateY(-8px); box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+      border-color: var(--accent-color);
+    }
+    
+    .book-cover {
+      height: 260px;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      display: flex; align-items: center; justify-content: center;
+      border-bottom: 3px solid var(--accent-color); position: relative; overflow: hidden;
+    }
+    
+    /* Ilustración del libro 3D */
+    .book-illustration {
+      position: relative; width: 140px; height: 180px;
+      background: linear-gradient(to right, var(--primary-color) 0%, var(--accent-color) 100%);
+      border-radius: 8px 12px 12px 8px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2), inset -3px 0 8px rgba(0,0,0,0.3), inset 3px 0 5px rgba(255,255,255,0.2);
+      transform: perspective(600px) rotateY(-15deg); transition: transform 0.3s ease;
+    }
+    
+    .book-card:hover .book-illustration { transform: perspective(600px) rotateY(-5deg) translateY(-5px); }
+    
+    /* Detalles del libro gráfico */
+    .book-spine {
+      position: absolute; left: 0; top: 0; bottom: 0; width: 15px;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.3), rgba(0,0,0,0.1));
+      border-radius: 8px 0 0 8px;
+    }
+    .book-pages {
+      position: absolute; right: -3px; top: 8px; bottom: 8px; width: 8px;
+      background: repeating-linear-gradient(to bottom, #fff 0px, #fff 2px, #f0f0f0 2px, #f0f0f0 4px);
+      border-radius: 0 4px 4px 0; box-shadow: 2px 0 4px rgba(0,0,0,0.2);
+    }
+    .book-title-cover {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      text-align: center; color: white; padding: 1rem; width: 80%;
+    }
+    .book-title-cover i { font-size: 3rem; margin-bottom: 0.5rem; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3)); }
+    .book-title-cover .book-text { font-size: 0.7rem; font-weight: 600; line-height: 1.2; text-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+    
+    /* Info Text */
+    .book-info { padding: 1.5rem; }
+    .book-title {
+      font-weight: 600; color: var(--primary-color); margin-bottom: 0.5rem;
+      font-size: 1.05rem; line-height: 1.4; height: 2.8rem;
+      overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    }
+    .book-author { color: #6c757d; font-size: 0.9rem; margin-bottom: 0.5rem; font-weight: 500; display: flex; align-items: center; gap: 0.5rem; }
+    .book-isbn { color: #8e9aaf; font-size: 0.8rem; margin-bottom: 0.5rem; font-family: 'Courier New', monospace; display: flex; align-items: center; gap: 0.5rem; }
+    
+    .book-status { margin-bottom: 1rem; padding: 0.5rem 0; border-top: 1px solid #f0f0f0; border-bottom: 1px solid #f0f0f0; }
+    .book-status .badge { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 1rem; border-radius: 20px; font-size: 0.85rem; font-weight: 600; }
+    .badge.bg-success { background-color: #d4edda !important; color: #155724; }
+    .badge.bg-danger { background-color: #f8d7da !important; color: #721c24; }
+    
+    /* Empty State */
+    .empty-state { text-align: center; padding: 4rem 2rem; color: #6c757d; }
+    .empty-state i { font-size: 5rem; margin-bottom: 2rem; opacity: 0.3; }
+    
+    /* Estilos para los botones de filtro y stats (que aparecían en el HTML original) */
+    .stats-bar { margin-bottom: 2rem; }
+    .stat-item { text-align: center; padding: 1rem; background: white; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+    .stat-number { font-size: 2rem; font-weight: 700; color: var(--primary-color); }
+    .stat-label { color: #6c757d; font-size: 0.9rem; }
+    
+    .filter-buttons { margin-bottom: 2rem; }
+    .filter-btn { border: none; background: white; padding: 0.5rem 1.5rem; margin: 0 5px; border-radius: 20px; font-weight: 500; color: #666; transition: all 0.3s; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+    .filter-btn:hover, .filter-btn.active { background: var(--primary-color); color: white; transform: translateY(-2px); }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .book-cover { height: 220px; }
+      .book-illustration { width: 120px; height: 160px; }
+      .book-title-cover i { font-size: 2.5rem; }
+      .search-section { padding: 2rem 0; }
+    }
+    
+    /* Animations */
+    .fade-in { animation: fadeIn 0.6s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .slide-up { animation: slideUp 0.8s ease-out; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+
+  <!-- 2. NAVBAR -->
+  <nav th:replace="~{fragments/layout :: navbar(${usuario})}"></nav>
+
+  <!-- 3. CONTENIDO ÚNICO: BUSCADOR -->
+  <section class="search-section">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-lg-8">
+          <div class="text-center mb-4">
+            <h1 class="display-5 fw-bold mb-3">Catálogo de Libros</h1>
+            <p class="lead">Descubre y solicita los libros que necesitas para tu formación académica</p>
+          </div>
+          
+          <form th:action="@{/usuario/catalogo}" method="get">
+            <div class="search-box">
+              <div class="input-group">
+                <input type="text" class="form-control" placeholder="Buscar por título, autor o ISBN..." name="buscar" th:value="${buscar}" />
+                <button class="btn btn-primary" type="submit"><i class="fas fa-search me-2"></i> Buscar</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. CONTENIDO ÚNICO: GRID DE LIBROS -->
+  <div class="container">
+    <!-- Alerts -->
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+      <i class="fas fa-exclamation-circle me-2"></i> <span th:text="${error}"></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+      <i class="fas fa-check-circle me-2"></i> <span th:text="${success}"></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Stats Bar -->
+    <div class="stats-bar fade-in">
+      <div class="row">
+        <div class="col-md-4">
+          <div class="stat-item">
+            <div class="stat-number" th:text="${totalLibros}">0</div>
+            <div class="stat-label">Total de Libros</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="stat-item">
+            <div class="stat-number" th:text="${librosDisponibles}">0</div>
+            <div class="stat-label">Libros Disponibles</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="stat-item">
+            <div class="stat-number" th:text="${totalLibros - librosDisponibles}">0</div>
+            <div class="stat-label">Libros Prestados</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter Buttons -->
+    <div class="filter-buttons text-center fade-in">
+      <button class="filter-btn active" onclick="filterBooks('all')"><i class="fas fa-list me-1"></i> Todos</button>
+      <button class="filter-btn" onclick="filterBooks('available')"><i class="fas fa-check-circle me-1"></i> Disponibles</button>
+      <button class="filter-btn" onclick="filterBooks('unavailable')"><i class="fas fa-times-circle me-1"></i> No Disponibles</button>
+    </div>
+
+   <div th:if="${!#lists.isEmpty(libros)}">
+    <div class="row" id="booksContainer">
+        <div th:each="libro, status : ${libros}" 
+             class="col-lg-3 col-md-4 col-sm-6 mb-4 book-item slide-up" 
+             th:data-available="${libro.disponible}">
+            
+            <div class="book-card">
+                <div class="book-cover">
+                    <div class="book-illustration" 
+                         th:style="|background-image: url('https://loremflickr.com/200/300/server,network,system?random=${libro.id}'); 
+                                   background-size: cover; 
+                                   background-position: center; 
+                                   background-repeat: no-repeat;
+                                   background-color: #333;|"> 
+                        
+                        <div class="book-spine"></div>
+                        <div class="book-pages"></div>
+                        
+                        <div class="book-title-cover" style="background: rgba(0,0,0,0.6);">
+                            <div class="book-text" th:text="${#strings.abbreviate(libro.titulo, 15)}">Libro</div>
+                        </div>
+                    </div>
+                </div>
+
+            <div class="book-info">
+              <div class="book-title" th:text="${libro.titulo}">Título del Libro</div>
+              <div class="book-author"><i class="fas fa-user me-1"></i> <span th:text="${libro.autor}">Autor</span></div>
+              <div class="book-isbn"><i class="fas fa-barcode me-1"></i> <span th:text="${libro.isbn}">ISBN</span></div>
+              <div class="book-status">
+                <span th:if="${libro.disponible}" class="badge bg-success"><i class="fas fa-check me-1"></i> Disponible</span>
+                <span th:if="${!libro.disponible}" class="badge bg-danger"><i class="fas fa-times me-1"></i> No Disponible</span>
+              </div>
+              <div class="d-grid">
+                <form th:action="@{/usuario/solicitar-prestamo/{libroId}(libroId=${libro.id})}" method="post">
+                  <button th:if="${libro.disponible}" type="submit" class="btn btn-success"><i class="fas fa-plus me-1"></i> Solicitar Préstamo</button>
+                </form>
+                <button th:if="${!libro.disponible}" class="btn btn-secondary" disabled><i class="fas fa-clock me-1"></i> No Disponible</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Empty State -->
+    <div th:if="${#lists.isEmpty(libros)}" class="empty-state fade-in">
+      <i class="fas fa-search"></i>
+      <h3>No se encontraron libros</h3>
+      <p th:if="${buscar != null and !buscar.isEmpty()}" class="mb-4">No hay libros que coincidan con "<strong th:text="${buscar}"></strong>"</p>
+      <p th:if="${buscar == null or buscar.isEmpty()}" class="mb-4">No hay libros registrados en el sistema</p>
+      <a th:href="@{/usuario/catalogo}" class="btn btn-primary"><i class="fas fa-refresh me-2"></i> Ver Todos los Libros</a>
+    </div>
+  </div>
+
+  <!-- 5. FOOTER -->
+  <footer th:replace="~{fragments/layout :: footer}"></footer>
+
+  <!-- 6. BOTÓN ACCESIBILIDAD -->
+  <div th:replace="~{fragments/layout :: accessibility-btn}"></div>
+
+  <!-- 7. SCRIPTS COMUNES -->
+  <div th:replace="~{fragments/layout :: scripts}"></div>
+
+  <!-- 8. SCRIPTS ESPECÍFICOS DEL CATÁLOGO -->
+  <script>
+    $(document).ready(function() {
+      // Ocultar alertas
+      setTimeout(function() { $('.alert').fadeOut('slow'); }, 5000);
+      
+      // Animación escalonada
+      $('.slide-up').each(function(index) {
+        $(this).css('animation-delay', (index * 0.05) + 's');
+      });
+    });
+
+    function filterBooks(filter) {
+      // Botones activos
+      $('.filter-btn').removeClass('active');
+      event.target.closest('.filter-btn').classList.add('active');
+      
+      // Filtrar lógica
+      const books = $('.book-item');
+      books.hide().removeClass('slide-up');
+      
+      setTimeout(function() {
+        if (filter === 'all') {
+          books.show().addClass('slide-up');
+        } else if (filter === 'available') {
+          books.filter('[data-available="true"]').show().addClass('slide-up');
+        } else if (filter === 'unavailable') {
+          books.filter('[data-available="false"]').show().addClass('slide-up');
+        }
+        // Reaplicar delay
+        $('.slide-up:visible').each(function(index) {
+          $(this).css('animation-delay', (index * 0.05) + 's');
+        });
+      }, 100);
+    }
+  </script>
+</body>
+</html>

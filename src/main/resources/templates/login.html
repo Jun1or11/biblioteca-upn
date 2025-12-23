@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+
+<!-- Usa el HEAD de tu layout con sintaxis corregida -->
+<head th:replace="~{fragments/layout :: head('Login | Biblioteca UPN')}"></head>
+
+<body>
+
+  <div class="login-container">
+    <div class="login-header">
+      <i class="fas fa-graduation-cap logo-icon"></i>
+      <h1>Biblioteca UPN</h1>
+      <p class="subtitle">Universidad Privada del Norte</p>
+    </div>
+    
+    <div class="login-body">
+
+      <!-- Mensaje de error -->
+      <div th:if="${param.error}" class="alert alert-danger">
+        <i class="fas fa-exclamation-circle me-2"></i>
+        Usuario o contraseña incorrectos
+      </div>
+
+      <!-- Mensaje de logout -->
+      <div th:if="${param.logout}" class="alert alert-success">
+        <i class="fas fa-check-circle me-2"></i>
+        Has cerrado sesión correctamente
+      </div>
+
+      <!-- Mensaje de éxito -->
+      <div th:if="${success}" class="alert alert-success">
+        <i class="fas fa-check-circle me-2"></i>
+        Registro exitoso. Ya puedes iniciar sesión.
+      </div>
+      
+      <div th:if="${dniError}" class="alert alert-danger">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        No se pudo crear la cuenta: El DNI ya se encuentra registrado.
+      </div>
+      
+      <form th:action="@{/login}" method="post">
+        <div class="form-floating">
+          <input type="text" name="username" class="form-control" id="username" placeholder="Usuario" required />
+          <label for="username">
+            <i class="fas fa-user me-2"></i>Usuario
+          </label>
+        </div>
+
+        <div class="form-floating">
+          <input type="password" name="password" class="form-control" id="password" placeholder="Contraseña" required />
+          <label for="password">
+            <i class="fas fa-lock me-2"></i>Contraseña
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+          <i class="fas fa-sign-in-alt me-2"></i>Iniciar Sesión
+        </button>
+      </form>
+
+      <div class="register-link">
+        <p class="mb-0">¿No tienes cuenta?
+          <a th:href="@{/register}">Regístrate aquí</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Estilos del componente login -->
+  <style>
+    /* NOTA: Eliminamos :root aquí para que herede los colores del layout (Accesibilidad) */
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background:
+        linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
+        url('https://images.unsplash.com/photo-1521587760476-6c12a4b040da?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8YmlibGlvdGVjYXxlbnwwfHwwfHx8MA%3D%3D&fm=jpg&q=60&w=3000')
+        no-repeat center center fixed;
+      background-size: cover;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--dark-color); /* Usa variable del layout */
+    }
+
+    .login-container {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(6px);
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+      width: 100%;
+      max-width: 400px;
+      margin: 20px;
+      animation: fadeIn 1s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .login-header {
+      background: var(--primary-color); /* Se adaptará al Daltonismo */
+      color: white;
+      padding: 40px 30px 30px;
+      text-align: center;
+    }
+
+    .login-header .subtitle {
+      color: var(--secondary-color);
+      font-weight: 500;
+    }
+
+    .login-body {
+      padding: 40px 30px;
+    }
+
+    .form-floating {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-control {
+      border: 2px solid #e9ecef;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary-color); /* Se adaptará al Daltonismo */
+      border: none;
+      border-radius: 8px;
+      padding: 12px;
+      width: 100%;
+      font-weight: 600;
+    }
+
+    .register-link {
+      text-align: center;
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #e9ecef;
+    }
+  </style>
+
+  <!-- Scripts internos -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      setTimeout(() => {
+        document.querySelectorAll('.alert').forEach(a => a.style.display = 'none');
+      }, 5000);
+
+      document.getElementById("username")?.focus();
+    });
+  </script>
+
+  <!-- Botón flotante accesibilidad (Sintaxis corregida) -->
+  <div th:replace="~{fragments/layout :: accessibility-btn}"></div>
+
+  <!-- Scripts del layout (Sintaxis corregida) -->
+  <div th:replace="~{fragments/layout :: scripts}"></div>
+
+</body>
+</html>

@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reportes | Biblioteca UPN</title>
+
+  <!-- Favicon -->
+  <link rel="apple-touch-icon" sizes="180x180" href="/img/favicon/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon/favicon-16x16.png">
+  <link rel="manifest" href="/img/favicon/site.webmanifest">
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- CSS Libraries -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.min.css">
+
+  <!-- Custom CSS -->
+  <style>
+    :root {
+      --primary-color: #003366;
+      --secondary-color: #FFC72C;
+      --dark-color: #1A1A1A;
+      --light-color: #F8F9FA;
+      --success-color: #28a745;
+      --danger-color: #dc3545;
+      --warning-color: #fd7e14;
+      --info-color: #17a2b8;
+    }
+    
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f5f7fa;
+      color: var(--dark-color);
+    }
+    
+    /* Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100vh;
+      width: 280px;
+      background-color: white;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.05);
+      border-right: 1px solid rgba(0, 0, 0, 0.05);
+      z-index: 1000;
+      transition: all 0.3s;
+    }
+    
+    .sidebar-header {
+      height: 80px;
+      padding: 20px;
+      background-color: var(--primary-color);
+      display: flex;
+      align-items: center;
+    }
+    
+    .sidebar-header h4 {
+      color: white;
+      margin: 0;
+      font-weight: 600;
+    }
+    
+    .sidebar-menu {
+      padding: 20px 0;
+    }
+    
+    .nav-link {
+      color: var(--dark-color);
+      padding: 12px 25px;
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+    
+    .nav-link:hover, .nav-link.active {
+      background-color: rgba(0, 51, 102, 0.05);
+      color: var(--primary-color);
+    }
+    
+    .nav-link.active {
+      border-left: 4px solid var(--secondary-color);
+    }
+    
+    .nav-link i {
+      margin-right: 10px;
+      font-size: 18px;
+      width: 24px;
+      text-align: center;
+    }
+    
+    /* Main Content */
+    .main-content {
+      margin-left: 280px;
+      transition: all 0.3s;
+    }
+    
+    /* Header */
+    .header {
+      padding: 20px;
+      background-color: white;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    .user-profile {
+      display: flex;
+      align-items: center;
+    }
+    
+    .user-profile img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      margin-right: 10px;
+    }
+    
+    /* Cards */
+    .card {
+      border: none;
+      border-radius: 8px;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+      margin-bottom: 30px;
+      overflow: hidden;
+    }
+    
+    .card-header {
+      background-color: white;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    .card-title {
+      font-weight: 600;
+      margin: 0;
+      color: var(--dark-color);
+    }
+    
+    /* Stats Cards */
+    .stats-card {
+      transition: transform 0.2s;
+    }
+    
+    .stats-card:hover {
+      transform: translateY(-2px);
+    }
+    
+    /* Chart Container */
+    .chart-container {
+      position: relative;
+      height: 300px;
+    }
+    
+    /* Responsive */
+    @media (max-width: 992px) {
+      .sidebar {
+        transform: translateX(-280px);
+      }
+      
+      .sidebar.active {
+        transform: translateX(0);
+      }
+      
+      .main-content {
+        margin-left: 0;
+      }
+    }
+    
+    /* Animations */
+    .fade-in {
+      animation: fadeIn 0.3s ease-in-out;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h4><i class="fas fa-book me-2"></i> Biblioteca UPN</h4>
+    </div>
+    <div class="sidebar-menu">
+      <ul class="nav flex-column">
+        <li class="nav-item">
+          <a class="nav-link" th:href="@{/}">
+            <i class="fas fa-home"></i>
+            <span>Inicio</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" th:href="@{/prestamos}">
+            <i class="fas fa-exchange-alt"></i>
+            <span>Gestión de Préstamos</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" th:href="@{/libros/buscar}">
+            <i class="fas fa-book-open"></i>
+            <span>Catálogo de Libros</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/usuarios">
+            <i class="fas fa-user-graduate"></i>
+            <span>Estudiantes</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link active" href="/reportes">
+            <i class="fas fa-chart-line"></i>
+            <span>Reportes</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/configuracion">
+            <i class="fas fa-cog"></i>
+            <span>Configuración</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" th:href="@{/logout}">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Cerrar Sesión</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Header -->
+    <div class="header">
+      <div>
+        <button class="btn btn-sm d-lg-none" id="sidebarToggle">
+          <i class="fas fa-bars text-dark"></i>
+        </button>
+        <h4 class="mb-0">Reportes y Estadísticas</h4>
+        <small class="text-muted">Análisis detallado del sistema de biblioteca</small>
+      </div>
+      
+      <div class="user-profile">
+        <img src="https://ui-avatars.com/api/?name=Admin&background=003366&color=fff" alt="User">
+        <div>
+          <h6 class="mb-0">Administrador</h6>
+          <small class="text-muted">Bibliotecario</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Page Content -->
+    <div class="container-fluid p-4">
+      <!-- Stats Cards -->
+      <div class="row mb-4">
+        <div class="col-md-3">
+          <div class="card stats-card">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <h6 class="mb-0 text-muted">Total Libros</h6>
+                  <h3 class="mb-0" th:text="${totalLibros ?: '0'}">0</h3>
+                </div>
+                <div class="bg-primary bg-opacity-10 p-3 rounded">
+                  <i class="fas fa-book text-primary"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-3">
+          <div class="card stats-card">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <h6 class="mb-0 text-muted">Total Préstamos</h6>
+                  <h3 class="mb-0" th:text="${totalPrestamos ?: '0'}">0</h3>
+                </div>
+                <div class="bg-success bg-opacity-10 p-3 rounded">
+                  <i class="fas fa-exchange-alt text-success"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-3">
+          <div class="card stats-card">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <h6 class="mb-0 text-muted">Total Usuarios</h6>
+                  <h3 class="mb-0" th:text="${totalUsuarios ?: '0'}">0</h3>
+                </div>
+                <div class="bg-info bg-opacity-10 p-3 rounded">
+                  <i class="fas fa-users text-info"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- prestamos actuales List -->
+      <div class="card fade-in">
+        <div class="card-header">
+          <h5 class="card-title mb-0">
+            <i class="fas fa-list me-2"></i> Préstamos Actuales 
+            <span class="badge bg-primary ms-2" th:text="${#lists.size(prestamos)}">0</span>
+          </h5>
+        </div>
+        <div class="card-body">
+          <div th:if="${!#lists.isEmpty(prestamos)}">
+            <div class="row">
+              <div th:each="prestamo : ${prestamos}" class="col-12 mb-3">
+                <div class="loan-item card p-3">
+                  <div class="row align-items-center">
+
+                    <!-- Información del libro -->
+                    <div class="col-md-3">
+                      <h6 class="mb-1" th:text="${prestamo.libro.titulo}">Título del Libro</h6>
+                      <small class="text-muted" th:text="${prestamo.libro.autor}">Autor</small>
+                    </div>
+
+                    <!-- Información del usuario -->
+                    <div class="col-md-2">
+                      <strong th:text="${prestamo.usuario.nombre}">Usuario</strong><br>
+                      <small class="text-muted" th:text="${prestamo.usuario.email}">Email</small>
+                    </div>
+
+                    <!-- Fechas -->
+                    <div class="col-md-2">
+                      <div class="loan-status">
+                        <i class="fas fa-calendar-alt me-1"></i>
+                        <span th:text="${prestamo.fechaPrestamoStr ?: prestamo.fechaPrestamo}">Fecha Préstamo</span>
+                      </div>
+                      <div class="loan-status text-muted">
+                        <i class="fas fa-calendar-check me-1"></i>
+                        <span th:text="${prestamo.fechaDevolucionStr ?: prestamo.fechaDevolucion}">Fecha Devolución</span>
+                      </div>
+                    </div>
+
+                    <!-- Estado -->
+                    <div class="col-md-1">
+                      <span th:if="${prestamo.fechaDevolucion != null and prestamo.fechaDevolucion.isBefore(T(java.time.LocalDate).now())}" 
+                            class="badge bg-danger">
+                        <i class="fas fa-exclamation-triangle me-1"></i> Vencido
+                      </span>
+                      <span th:if="${prestamo.fechaDevolucion != null and !prestamo.fechaDevolucion.isBefore(T(java.time.LocalDate).now())}" 
+                            class="badge bg-success">
+                        <i class="fas fa-check-circle me-1"></i> Activo
+                      </span>
+                      <span th:if="${prestamo.fechaDevolucion == null}" 
+                            class="badge bg-warning text-dark">
+                        <i class="fas fa-clock me-1"></i> Pendiente
+                      </span>
+                    </div>
+
+                    <!-- Formulario de enviar correo -->
+                    <div class="col-md-4">
+                      <form th:action="@{/reportes/enviarCorreo}" method="post" class="d-flex gap-1 flex-column"
+                            onsubmit="confirmarEnvio(event, this)">
+                        
+                        <input type="hidden" name="emailDestino" th:value="${prestamo.usuario.email}">
+                        <input type="hidden" name="libroTitulo" th:value="${prestamo.libro.titulo}">
+                        <input type="hidden" name="libroAutor" th:value="${prestamo.libro.autor}">
+                        <input type="hidden" name="usuarioNombre" th:value="${prestamo.usuario.nombre}">
+                        <input type="hidden" name="fechaPrestamo" th:value="${prestamo.fechaPrestamoStr ?: prestamo.fechaPrestamo}">
+                        <input type="hidden" name="fechaDevolucion" th:value="${prestamo.fechaDevolucionStr ?: prestamo.fechaDevolucion}">
+                        <input type="hidden" name="estado" th:value="${prestamo.fechaDevolucion != null and prestamo.fechaDevolucion.isBefore(T(java.time.LocalDate).now()) ? 'Vencido' : prestamo.fechaDevolucion != null ? 'Activo' : 'Pendiente'}">
+
+                        <select name="asunto" class="form-control form-control-sm mb-1" required>
+                          <option value="" disabled selected>Seleccione asunto</option>
+                          <option value="Recordatorio de devolución">Recordatorio de devolución</option>
+                          <option value="Préstamo vencido">Préstamo vencido</option>
+                          <option value="Actualización de préstamo">Actualización de préstamo</option>
+                          <option value="Notificación de retraso">Notificación de retraso</option>
+                          <option value="Confirmación de préstamo recibido">Confirmación de préstamo recibido</option>
+                        </select>
+
+                        <input type="text" name="mensaje" class="form-control form-control-sm mb-1" placeholder="Mensaje adicional" required>
+
+                        <button type="submit" class="btn btn-info btn-sm w-100">
+                          <i class="fas fa-paper-plane me-1"></i> Enviar
+                        </button>
+                      </form>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div th:if="${#lists.isEmpty(prestamos)}" class="text-center text-muted">
+            No hay préstamos activos.
+          </div>
+        </div>
+      </div>
+  
+      
+      <table style="width:100%; border-collapse: collapse; margin-top:20px;">
+    <thead style="background-color:#1F2A33; color:white;">
+        <tr>
+            <th>ID</th>
+            <th>Libro</th>
+            <th>Usuario</th>
+            <th>Fecha Préstamo</th>
+            <th>Fecha Devolución</th>
+            <th>Renovado</th>
+            <th>Fecha Registro</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr th:each="historial : ${prestamosHistorial}" style="text-align:center;">
+            <td th:text="${historial.id}"></td>
+            <td th:text="${historial.libro.titulo}"></td>
+            <td th:text="${historial.usuario.nombre}"></td>
+            <td th:text="${historial.fechaPrestamo}"></td>
+            <td th:text="${historial.fechaDevolucion}"></td>
+            <td th:text="${historial.renovado > 0 ? 'Fue renovado' : 'No fue renovado'}"
+                th:style="${historial.renovado > 0 ? 'color:green; font-weight:bold;' : 'color:red; font-weight:bold;'}">
+            </td>
+            <td th:text="${historial.fechaRegistro}"></td>
+        </tr>
+    </tbody>
+</table>
+
+      
+      
+
+      <!-- Export Options -->
+      <div class="card fade-in">
+        <div class="card-header">
+          <h5 class="card-title mb-0">
+            <i class="fas fa-download me-2"></i> Exportar Reportes
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            
+            <div class="col-md-4">
+              <button class="btn btn-outline-success w-100 mb-2" onclick="window.location.href='/reportes/excel'">
+  <i class="fas fa-file-excel me-2"></i> Exportar a Excel
+</button>
+            </div>
+            <div class="col-md-4">
+              <button class="btn btn-outline-info w-100 mb-2" onclick="window.print()">
+                <i class="fas fa-print me-2"></i> Imprimir Reporte
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Confirmación -->
+  <div class="modal fade" id="modalConfirmacion" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title"><i class="fas fa-envelope me-2"></i>Confirmar Envío</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p>¿Estás seguro que deseas enviar este correo electrónico al estudiante?</p>
+          <div class="alert alert-light border">
+              <strong>Destinatario:</strong> <span id="modalEmailDestino"></span><br>
+              <strong>Asunto:</strong> <span id="modalAsunto"></span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-primary" id="btnConfirmarEnvio">
+            <i class="fas fa-paper-plane me-1"></i> Sí, enviar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NUEVO: Toast (Notificación Flotante) -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1055;">
+    <div id="liveToast" class="toast align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body">
+          <i class="fas fa-check-circle me-2"></i> Enviado correctamente
+        </div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript Libraries -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.min.js"></script>
+
+  <!-- Custom Script -->
+  <script>
+    let formularioPendiente = null;
+    let modalConfirmacion = null;
+    let successToast = null; // Variable para el toast
+
+    $(document).ready(function() {
+      // Toggle sidebar
+      $('#sidebarToggle').click(function() {
+        $('.sidebar').toggleClass('active');
+      });
+      
+      // Initialize Charts
+      initializeCharts();
+
+      // Inicializar Modal y Toast
+      modalConfirmacion = new bootstrap.Modal(document.getElementById('modalConfirmacion'));
+      const toastEl = document.getElementById('liveToast');
+      successToast = new bootstrap.Toast(toastEl, { delay: 3000 }); // Se borra a los 3 segundos si no se recarga
+
+      // Lógica del botón "Sí, enviar"
+      document.getElementById('btnConfirmarEnvio').addEventListener('click', function() {
+          if (formularioPendiente) {
+              // 1. Ocultar Modal
+              modalConfirmacion.hide();
+              
+              // 2. Mostrar Toast Verde
+              successToast.show();
+
+              // 3. Esperar 1.5 segundos para que el usuario vea el mensaje y luego enviar
+              // Esto simula que ya se envió antes de recargar la página
+              setTimeout(function() {
+                  formularioPendiente.submit(); 
+              }, 1500);
+          }
+      });
+    });
+
+    function confirmarEnvio(event, form) {
+        event.preventDefault();
+        formularioPendiente = form;
+        
+        // Cargar datos en el modal
+        const email = form.querySelector('input[name="emailDestino"]').value;
+        const asunto = form.querySelector('select[name="asunto"]').value;
+        document.getElementById('modalEmailDestino').textContent = email;
+        document.getElementById('modalAsunto').textContent = asunto;
+
+        modalConfirmacion.show();
+        return false;
+    }
+
+    function initializeCharts() {
+      const prestamosCtx = document.getElementById('prestamosChart'); 
+      if (prestamosCtx) {
+         // ... tu código de gráficos ...
+      }
+    }
+
+   
+  </script>
+</body>
+</html>

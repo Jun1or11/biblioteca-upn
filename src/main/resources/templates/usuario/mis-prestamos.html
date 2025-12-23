@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<!-- 1. HEAD (Título específico) -->
+<head th:replace="~{fragments/layout :: head(titulo='Mis Préstamos | UPN')}"></head>
+
+<body>
+
+  <!-- ESTILOS ESPECÍFICOS DE MIS PRÉSTAMOS -->
+  <style>
+    /* Loan Cards */
+    .loan-card {
+      background: white;
+      border-radius: 15px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+      border-left: 5px solid var(--secondary-color);
+      transition: all 0.3s ease;
+    }
+    
+    .loan-card:hover {
+      transform: translateX(5px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    }
+    
+    .loan-header {
+      display: flex;
+      justify-content: space-between; /* Corregido 'between' a 'space-between' por si acaso el navegador no lo infiere */
+      align-items: flex-start;
+      margin-bottom: 1rem;
+      flex-wrap: wrap; /* Para móviles */
+      gap: 1rem;
+    }
+    
+    .book-info h5 { color: var(--primary-color); font-weight: 700; margin-bottom: 0.5rem; }
+    .book-info .author { color: #6c757d; font-size: 0.95rem; margin-bottom: 0.5rem; }
+    .book-info .isbn { color: #8e9aaf; font-size: 0.8rem; font-family: 'Courier New', monospace; }
+    
+    .loan-dates {
+      background: rgba(0, 51, 102, 0.05);
+      border-radius: 10px;
+      padding: 1rem;
+      margin-top: 1rem;
+    }
+    
+    .date-item {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;
+    }
+    .date-item:last-child { margin-bottom: 0; }
+    .date-label { font-weight: 600; color: var(--dark-color); }
+    .date-value { color: #6c757d; }
+    
+    /* Status Badges */
+    .status-badge {
+      padding: 0.5rem 1rem; border-radius: 25px; font-weight: 600;
+      font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+    .status-active { background: linear-gradient(135deg, var(--success-color), #20c997); color: white; }
+    .status-overdue { background: linear-gradient(135deg, var(--danger-color), #e74c3c); color: white; }
+    .status-due-soon { background: linear-gradient(135deg, var(--warning-color), #f39c12); color: white; }
+    
+    /* Empty State */
+    .empty-state { text-align: center; padding: 4rem 2rem; color: #6c757d; }
+    .empty-state i { font-size: 5rem; margin-bottom: 2rem; opacity: 0.3; }
+
+    /* Animations */
+    .fade-in { animation: fadeIn 0.6s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+
+  <!-- 2. NAVBAR -->
+  <nav th:replace="~{fragments/layout :: navbar(${usuario})}"></nav>
+
+  <!-- 3. CONTENIDO PRINCIPAL -->
+  <div class="container mt-4"> <!-- Agregué mt-4 para separar un poco del navbar -->
+    
+    <!-- Alerts -->
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+      <i class="fas fa-exclamation-circle me-2"></i> <span th:text="${error}"></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+      <i class="fas fa-check-circle me-2"></i> <span th:text="${success}"></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <h1 class="mb-4 fw-bold">Mis Préstamos</h1>
+
+    <!-- Lista de Préstamos -->
+    <div th:if="${!#lists.isEmpty(prestamos)}">
+      <div th:each="prestamo : ${prestamos}" class="loan-card fade-in">
+        <div class="loan-header">
+          <div class="book-info flex-grow-1">
+            <h5 th:text="${prestamo.libro.titulo}">Título del Libro</h5>
+            <div class="author">
+              <i class="fas fa-user me-1"></i> <span th:text="${prestamo.libro.autor}">Autor</span>
+            </div>
+            <div class="isbn">
+              <i class="fas fa-barcode me-1"></i> <span th:text="${prestamo.libro.isbn}">ISBN</span>
+            </div>
+          </div>
+          <div class="status-container">
+            <!-- Lógica de estado (Vencido, Pronto, Activo) -->
+            <span th:if="${prestamo.fechaDevolucion != null and prestamo.fechaDevolucion.isBefore(T(java.time.LocalDate).now())}" 
+                  class="status-badge status-overdue">
+              <i class="fas fa-exclamation-triangle me-1"></i> Vencido
+            </span>
+            <span th:if="${prestamo.fechaDevolucion != null and !prestamo.fechaDevolucion.isBefore(T(java.time.LocalDate).now()) and prestamo.fechaDevolucion.isBefore(T(java.time.LocalDate).now().plusDays(3))}" 
+                  class="status-badge status-due-soon">
+              <i class="fas fa-clock me-1"></i> Vence Pronto
+            </span>
+            <span th:if="${prestamo.fechaDevolucion != null and !prestamo.fechaDevolucion.isBefore(T(java.time.LocalDate).now().plusDays(3))}" 
+                  class="status-badge status-active">
+              <i class="fas fa-check-circle me-1"></i> Activo
+            </span>
+          </div>
+        </div>
+        
+        <div class="loan-dates">
+          <div class="date-item">
+            <span class="date-label"><i class="fas fa-calendar-plus me-1"></i> Fecha de Préstamo:</span>
+            <span class="date-value" th:text="${prestamo.fechaPrestamoStr ?: prestamo.fechaPrestamo}">Fecha</span>
+          </div>
+          <div class="date-item">
+            <span class="date-label"><i class="fas fa-calendar-check me-1"></i> Fecha de Devolución:</span>
+            <span class="date-value" th:text="${prestamo.fechaDevolucionStr ?: prestamo.fechaDevolucion}">Fecha</span>
+          </div>
+          <div class="date-item">
+            <span class="date-label"><i class="fas fa-hourglass-half me-1"></i> Días Restantes:</span>
+            <span class="date-value">
+              <span th:if="${prestamo.fechaDevolucion != null}" 
+                    th:text="${T(java.time.temporal.ChronoUnit).DAYS.between(T(java.time.LocalDate).now(), prestamo.fechaDevolucion)}">0</span>
+              <span th:if="${prestamo.fechaDevolucion == null}">-</span>
+              días
+            </span>
+          </div>
+        </div>
+        
+        <!-- Botones de Acción -->
+        <div class="d-grid gap-2 mt-3">
+          <form th:action="@{/usuario/renovar/{id}(id=${prestamo.id})}" method="post">
+            <button type="submit" class="btn btn-warning w-100">
+              <i class="fas fa-redo me-1"></i> Renovar Préstamo
+            </button>
+          </form>
+          <form th:action="@{/usuario/devolver/{id}(id=${prestamo.id})}" method="post">
+            <button type="submit" class="btn btn-success w-100">
+              <i class="fas fa-undo me-1"></i> Devolver Libro
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Empty State -->
+    <div th:if="${#lists.isEmpty(prestamos)}" class="empty-state fade-in">
+      <i class="fas fa-bookmark"></i>
+      <h3>No tienes préstamos activos</h3>
+      <p class="mb-4">Explora nuestro catálogo y solicita tu primer libro</p>
+      <a th:href="@{/usuario/catalogo}" class="btn btn-primary btn-lg">
+        <i class="fas fa-search me-2"></i> Explorar Catálogo
+      </a>
+    </div>
+  </div>
+
+  <!-- 4. FOOTER -->
+  <footer th:replace="~{fragments/layout :: footer}"></footer>
+
+  <!-- 5. BOTÓN ACCESIBILIDAD -->
+  <div th:replace="~{fragments/layout :: accessibility-btn}"></div>
+
+  <!-- 6. SCRIPTS COMUNES -->
+  <div th:replace="~{fragments/layout :: scripts}"></div>
+
+  <!-- 7. SCRIPTS ESPECÍFICOS -->
+  <script>
+    $(document).ready(function() {
+      // Ocultar alertas automáticamente
+      setTimeout(function() { $('.alert').fadeOut('slow'); }, 5000);
+      
+      // Animación escalonada para las cards
+      $('.loan-card').each(function(index) {
+        $(this).css('animation-delay', (index * 0.1) + 's');
+      });
+    });
+  </script>
+
+</body>
+</html>
